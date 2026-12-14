@@ -22,7 +22,9 @@ import java.util.List;
 @AllArgsConstructor
 public class Order extends BaseEntity {
 
-    @org.springframework.data.mongodb.core.index.Indexed(unique = true)
+    @org.springframework.data.mongodb.core.index.Indexed(
+            unique = true,
+            partialFilter = "{ \"orderNumber\": { \"$type\": \"string\" } }")
     private String orderNumber;
 
     @org.springframework.data.mongodb.core.mapping.DBRef
