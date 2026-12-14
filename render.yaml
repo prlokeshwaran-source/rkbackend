@@ -11,7 +11,7 @@ services:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
       - key: JWT_SECRET
-        value: "rksolutions_super_secret_key_2024_change_in_production_environment_minimum_256_bits"
+        generateValue: true
       - key: MAIL_USERNAME
         value: ""
       - key: MAIL_PASSWORD
