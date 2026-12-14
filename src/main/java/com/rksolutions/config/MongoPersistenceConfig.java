@@ -52,14 +52,14 @@ public class MongoPersistenceConfig {
         public void beforeConvert(BeforeConvertEvent<?> event) {
             Object entity = event.getSource();
             if (entity instanceof BaseEntity baseEntity) {
-                prepareBaseEntity(baseEntity, event.getCollection());
+                prepareBaseEntity(baseEntity, event.getCollectionName());
                 if (baseEntity instanceof Order order && order.getItems() != null) {
                     for (OrderItem item : order.getItems()) {
                         prepareBaseEntity(item, "order_items");
                     }
                 }
             } else if (entity instanceof Role role && role.getId() == null) {
-                role.setId(nextId(event.getCollection()));
+                role.setId(nextId(event.getCollectionName()));
             }
         }
 

@@ -169,7 +169,7 @@ public class WalletServiceImpl implements WalletService {
     @Override
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public Page<WalletTransactionResponse> getTransactions(Long userId, Pageable pageable) {
-        walletRepository.findByUserId(userId)
+        Wallet wallet = walletRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Wallet not found for user: " + userId));
 
         return transactionRepository.findByWalletId(wallet.getId(), pageable)
