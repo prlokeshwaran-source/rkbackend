@@ -9,7 +9,7 @@ import com.rksolutions.notification.mapper.NotificationMapper;
 import com.rksolutions.notification.repository.NotificationRepository;
 import com.rksolutions.user.entity.User;
 import com.rksolutions.user.repository.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -96,7 +96,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<NotificationResponse> getUserNotifications(Long userId) {
         return notificationRepository.findTop10ByUserIdOrderByCreatedAtDesc(userId).stream()
                 .map(notificationMapper::toResponse)
@@ -104,14 +104,14 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public Page<NotificationResponse> getUserNotificationsPaginated(Long userId, Pageable pageable) {
         return notificationRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable)
                 .map(notificationMapper::toResponse);
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public long getUnreadCount(Long userId) {
         return notificationRepository.findByUserIdAndIsReadFalseOrderByCreatedAtDesc(userId).size();
     }

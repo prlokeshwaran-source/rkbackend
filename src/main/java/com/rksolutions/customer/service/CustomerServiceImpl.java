@@ -13,11 +13,13 @@ import com.rksolutions.common.exception.BadRequestException;
 import com.rksolutions.common.exception.ResourceNotFoundException;
 import com.rksolutions.user.entity.User;
 import com.rksolutions.user.repository.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -39,6 +41,9 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private MongoTemplate mongoTemplate;
 
     @Override
     public CustomerResponse createCustomer(CustomerRequest request) {
@@ -91,7 +96,7 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public CustomerResponse getCustomerById(Long id) {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + id));
@@ -99,30 +104,30 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<CustomerResponse> getAllCustomers(CustomerStatus status, Long assignedToId,
                                                    String city, String interestedIn, Pageable pageable) {
-        Specification<Customer> spec = Specification.where((Specification<Customer>) null);
-
+        List<Criteria> criteria = new java.util.ArrayList<>();
         if (status != null) {
-            spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get("status"), status));
+            criteria.add(Criteria.where("status").is(status));
         }
         if (assignedToId != null) {
-            spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get("assignedTo").get("id"), assignedToId));
+            criteria.add(Criteria.where("assignedTo.$id").is(assignedToId));
         }
         if (city != null && !city.isBlank()) {
-            spec = spec.and((root, query, cb) ->
-                    cb.like(cb.lower(root.get("city")), "%" + city.toLowerCase() + "%"));
+            criteria.add(Criteria.where("city").regex(java.util.regex.Pattern.quote(city), "i"));
         }
         if (interestedIn != null && !interestedIn.isBlank()) {
-            spec = spec.and((root, query, cb) ->
-                    cb.like(cb.lower(root.get("interestedIn")), "%" + interestedIn.toLowerCase() + "%"));
+            criteria.add(Criteria.where("interestedIn").regex(java.util.regex.Pattern.quote(interestedIn), "i"));
         }
 
-        return customerRepository.findAll(spec, pageable)
-                .getContent()
+        Query query = new Query();
+        if (!criteria.isEmpty()) {
+            query.addCriteria(new Criteria().andOperator(criteria.toArray(new Criteria[0])));
+        }
+        query.with(pageable);
+
+        return mongoTemplate.find(query, Customer.class)
                 .stream()
                 .map(customerMapper::toResponse)
                 .collect(Collectors.toList());
@@ -190,7 +195,7 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<CustomerStatusHistory> getStatusHistory(Long customerId) {
         customerRepository.findById(customerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + customerId));

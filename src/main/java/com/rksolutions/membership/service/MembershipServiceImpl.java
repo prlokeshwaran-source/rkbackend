@@ -12,7 +12,7 @@ import com.rksolutions.membership.mapper.MembershipMapper;
 import com.rksolutions.membership.repository.CustomerMembershipRepository;
 import com.rksolutions.membership.repository.MembershipPlanRepository;
 import com.rksolutions.common.exception.ResourceNotFoundException;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -55,7 +55,7 @@ public class MembershipServiceImpl implements MembershipService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public MembershipPlanResponse getPlanById(Long id) {
         MembershipPlan plan = planRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Membership plan not found with id: " + id));
@@ -63,7 +63,7 @@ public class MembershipServiceImpl implements MembershipService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<MembershipPlanResponse> getAllPlans() {
         return planRepository.findAll().stream()
                 .map(mapper::toPlanResponse)
@@ -71,7 +71,7 @@ public class MembershipServiceImpl implements MembershipService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<MembershipPlanResponse> getActivePlans() {
         return planRepository.findByActiveTrue().stream()
                 .map(mapper::toPlanResponse)
@@ -79,7 +79,7 @@ public class MembershipServiceImpl implements MembershipService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public Page<MembershipPlanResponse> getAllPlansPaginated(Pageable pageable) {
         return planRepository.findAll(pageable)
                 .map(mapper::toPlanResponse);
@@ -120,7 +120,7 @@ public class MembershipServiceImpl implements MembershipService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public CustomerMembershipResponse getMembershipById(Long id) {
         CustomerMembership membership = membershipRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Membership not found with id: " + id));
@@ -128,7 +128,7 @@ public class MembershipServiceImpl implements MembershipService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<CustomerMembershipResponse> getMembershipsByCustomer(Long customerId) {
         customerRepository.findById(customerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + customerId));

@@ -5,7 +5,7 @@ import com.rksolutions.audit.entity.AuditLog;
 import com.rksolutions.audit.mapper.AuditLogMapper;
 import com.rksolutions.audit.repository.AuditLogRepository;
 import com.rksolutions.user.entity.User;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -39,14 +39,14 @@ public class AuditLogServiceImpl implements AuditLogService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public Page<AuditLogResponse> getAllLogs(Pageable pageable) {
         return auditLogRepository.findAllByOrderByCreatedAtDesc(pageable)
                 .map(auditLogMapper::toResponse);
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<AuditLogResponse> getLogsByModule(String module) {
         return auditLogRepository.findByModule(module).stream()
                 .map(auditLogMapper::toResponse)
@@ -54,7 +54,7 @@ public class AuditLogServiceImpl implements AuditLogService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<AuditLogResponse> getLogsByAction(String action) {
         return auditLogRepository.findByAction(action).stream()
                 .map(auditLogMapper::toResponse)
@@ -62,7 +62,7 @@ public class AuditLogServiceImpl implements AuditLogService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<AuditLogResponse> getLogsByUser(Long userId) {
         return auditLogRepository.findByUserId(userId).stream()
                 .map(auditLogMapper::toResponse)

@@ -9,20 +9,18 @@
 - **Java 21**: Uses LTS version with modern features (records, pattern matching, virtual threads)
 - **Dependencies**:
   - `spring-boot-starter-web`: REST API foundation (Spring MVC, Tomcat)
-  - `spring-boot-starter-data-jpa`: ORM via JPA/Hibernate
+  - `spring-boot-starter-data-mongodb`: Spring Data MongoDB repositories and mapping
   - `spring-boot-starter-security`: Authentication, authorization, password encoding
-  - `postgresql`: PostgreSQL JDBC driver used by all JPA modules
   - `lombok`: Reduces boilerplate (getters, setters, constructors)
   - `jjwt-api/impl/jwt-jackson`: JWT token generation and validation (v0.12.6)
   - `spring-boot-starter-validation`: Bean validation (JSR-380 annotations)
   - `springdoc-openapi-starter-webmvc-ui`: Auto-generated Swagger/OpenAPI 3 docs
   - `spring-boot-devtools`: Live reload during development
-  - PostgreSQL is configured for local and production environments
+  - MongoDB is configured for local and production environments
 
 ### application.properties
-- `spring.datasource.url=${DATABASE_URL:jdbc:postgresql://localhost:5432/rksolutions}`: PostgreSQL URL (set `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD` for your environment)
-- `spring.jpa.hibernate.ddl-auto=update`: Auto-creates/updates tables from entities
-- `spring.jpa.properties.hibernate.dialect=PostgreSQLDialect`: PostgreSQL SQL dialect
+- `spring.data.mongodb.uri=${MONGODB_URI:mongodb://localhost:27017/rksolutions}`: MongoDB connection URI
+- `spring.data.mongodb.auto-index-creation=true`: Creates declared MongoDB indexes
 - `app.jwt.secret`: 256-bit secret key for HS512 JWT signing
 - `app.jwt.expiration-ms=86400000`: Access token valid for 24 hours
 - `app.jwt.refresh-expiration-ms=604800000`: Refresh token valid for 7 days
@@ -30,7 +28,7 @@
 - `springdoc.swagger-ui.path=/swagger-ui.html`: Swagger UI HTML interface
 
 ### application-prod.properties (Render deployment)
-- PostgreSQL credentials are read from the `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD` Render environment variables
+- MongoDB credentials are read from the `MONGODB_URI` Render environment variable
 - `app.jwt.secret=${JWT_SECRET:...}`: Uses Render environment variable with fallback
 - `spring.mail.username=${MAIL_USERNAME:}`: Uses Render environment variables for email
 
@@ -91,31 +89,25 @@
 
 ### `common/entity/BaseEntity.java`
 ```java
-@MappedSuperclass
 public abstract class BaseEntity {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
     private Long id;
-    @CreationTimestamp
-    private LocalDateTime createdAt;  // set on insert
-    @UpdateTimestamp
-    private LocalDateTime updatedAt;  // set on update
-    @PrePersist / @PreUpdate hooks for timestamps
+    private LocalDateTime createdAt;  // set by MongoEntityListener
+    private LocalDateTime updatedAt;  // set by MongoEntityListener
 }
 ```
-- `@MappedSuperclass`: Not an entity itself, but provides common fields to entities
-- `@CreationTimestamp`/`@UpdateTimestamp`: Hibernate auto-manages timestamps
+- `@Id`: MongoDB document identifier; sequence counters preserve numeric API IDs
+- `MongoEntityListener`: Assigns IDs and timestamps before persistence
 - Every entity (User, Customer, Order, etc.) extends this
 
 ### `common/entity/Role.java`
 ```java
-@Entity @Table(name = "roles")
+@Document(collection = "roles")
 public class Role extends BaseEntity {
-    @Enumerated(EnumType.STRING)
     private RoleName name;
 }
 ```
-- `EnumType.STRING`: Stores enum name in DB (not ordinal), preventing data corruption if enum order changes
-- Many-to-many with User via `user_roles` join table
+- User role values are stored as MongoDB DBRefs to role documents
 
 ### `common/response/ApiResponse.java`
 ```java
@@ -195,7 +187,7 @@ public class CustomUserDetails implements UserDetails {
     // ... UserDetails methods
 }
 ```
-- `fromUser(User)`: Factory method converting JPA `User` entity to Spring Security `UserDetails`
+- `fromUser(User)`: Factory method converting MongoDB `User` document to Spring Security `UserDetails`
 - `getAuthorities()`: Returns `SimpleGrantedAuthority` with role names (e.g., `ROLE_ADMIN`)
 - `getUsername()`: Returns email (used as JWT subject)
 - `isEnabled()`: Returns true only if user status is `ACTIVE`
@@ -271,10 +263,7 @@ POST /api/v1/auth/logout            → Client-side token clearing
 
 ### `user/entity/User.java`
 ```java
-@Entity @Table(name = "users", uniqueConstraints = {
-    @UniqueConstraint(columnNames = "email"),
-    @UniqueConstraint(columnNames = "phone")
-})
+@Document(collection = "users")
 public class User extends BaseEntity {
     private String name;
     private String phone;        // unique
@@ -526,7 +515,7 @@ Boolean isBroadcast = false;
 ```
 Commission Approved
     → NotificationService.createNotification()
-    → Save to MySQL (H2)
+    → Save to MongoDB
     → (In production: also send via Firebase FCM)
 ```
 

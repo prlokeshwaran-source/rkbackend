@@ -17,11 +17,13 @@ import com.rksolutions.order.entity.OrderItem;
 import com.rksolutions.order.mapper.OrderMapper;
 import com.rksolutions.order.repository.OrderRepository;
 import com.rksolutions.common.exception.ResourceNotFoundException;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -49,6 +51,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Autowired
     private OrderMapper orderMapper;
+
+    @Autowired
+    private MongoTemplate mongoTemplate;
 
     @Override
     @Transactional
@@ -117,7 +122,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public OrderResponse getOrderById(Long id) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + id));
@@ -125,7 +130,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public OrderResponse getOrderByNumber(String orderNumber) {
         Order order = orderRepository.findByOrderNumber(orderNumber)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found with number: " + orderNumber));
@@ -133,26 +138,28 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<OrderResponse> getAllOrders(OrderStatus orderStatus, PaymentStatus paymentStatus) {
-        Specification<Order> spec = Specification.where((Specification<Order>) null);
-
+        List<Criteria> criteria = new ArrayList<>();
         if (orderStatus != null) {
-            spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get("orderStatus"), orderStatus));
+            criteria.add(Criteria.where("orderStatus").is(orderStatus));
         }
         if (paymentStatus != null) {
-            spec = spec.and((root, query, cb) ->
-                    cb.equal(root.get("paymentStatus"), paymentStatus));
+            criteria.add(Criteria.where("paymentStatus").is(paymentStatus));
         }
 
-        return orderRepository.findAll(spec).stream()
+        Query query = new Query();
+        if (!criteria.isEmpty()) {
+            query.addCriteria(new Criteria().andOperator(criteria.toArray(new Criteria[0])));
+        }
+
+        return mongoTemplate.find(query, Order.class).stream()
                 .map(orderMapper::toResponse)
                 .collect(Collectors.toList());
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public Page<OrderResponse> getAllOrdersPaginated(Pageable pageable) {
         return orderRepository.findAll(pageable)
                 .map(orderMapper::toResponse);

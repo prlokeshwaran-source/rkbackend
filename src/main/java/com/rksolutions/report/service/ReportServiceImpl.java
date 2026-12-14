@@ -15,7 +15,7 @@ import com.rksolutions.payment.repository.PaymentRepository;
 import com.rksolutions.report.dto.*;
 import com.rksolutions.user.entity.User;
 import com.rksolutions.user.repository.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -47,7 +47,7 @@ public class ReportServiceImpl implements ReportService {
     private UserRepository userRepository;
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public SalesReportDTO getSalesReport(LocalDate fromDate, LocalDate toDate) {
         LocalDateTime start = fromDate != null ? fromDate.atStartOfDay() : LocalDateTime.now().minusDays(30).withHour(0).withMinute(0).withSecond(0);
         LocalDateTime end = toDate != null ? toDate.atTime(23, 59, 59) : LocalDateTime.now();
@@ -82,7 +82,7 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public CommissionReportDTO getCommissionReport(LocalDate fromDate, LocalDate toDate, String status) {
         LocalDateTime start = fromDate != null ? fromDate.atStartOfDay() : LocalDateTime.now().minusDays(30).withHour(0).withMinute(0).withSecond(0);
         LocalDateTime end = toDate != null ? toDate.atTime(23, 59, 59) : LocalDateTime.now();
@@ -144,7 +144,7 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public MemberReportDTO getMemberReport() {
         List<User> allUsers = userRepository.findAll();
 
@@ -187,7 +187,7 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public PerformanceReportDTO getPerformanceReport(LocalDate fromDate, LocalDate toDate) {
         LocalDateTime start = fromDate != null ? fromDate.atStartOfDay() : LocalDateTime.now().minusDays(30).withHour(0).withMinute(0).withSecond(0);
         LocalDateTime end = toDate != null ? toDate.atTime(23, 59, 59) : LocalDateTime.now();
@@ -237,7 +237,7 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public DailyReportDTO getDailyReport() {
         LocalDateTime startOfDay = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0);
         LocalDateTime endOfDay = LocalDateTime.now().withHour(23).withMinute(59).withSecond(59);
@@ -270,7 +270,7 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public MonthlyReportDTO getMonthlyReport(Integer year, Integer month) {
         int targetYear = year != null ? year : LocalDateTime.now().getYear();
         int targetMonth = month != null ? month : LocalDateTime.now().getMonthValue();

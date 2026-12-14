@@ -7,7 +7,7 @@ import com.rksolutions.training.dto.TrainingResourceResponse;
 import com.rksolutions.training.entity.TrainingResource;
 import com.rksolutions.training.mapper.TrainingMapper;
 import com.rksolutions.training.repository.TrainingResourceRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -43,7 +43,7 @@ public class TrainingServiceImpl implements TrainingService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public TrainingResourceResponse getResourceById(Long id) {
         TrainingResource resource = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Training resource not found with id: " + id));
@@ -51,7 +51,7 @@ public class TrainingServiceImpl implements TrainingService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<TrainingResourceResponse> getAllResources() {
         return repository.findAll().stream()
                 .map(mapper::toResponse)
@@ -59,7 +59,7 @@ public class TrainingServiceImpl implements TrainingService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<TrainingResourceResponse> getActiveResources() {
         return repository.findByActiveTrue().stream()
                 .map(mapper::toResponse)
@@ -67,7 +67,7 @@ public class TrainingServiceImpl implements TrainingService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<TrainingResourceResponse> getResourcesByType(String resourceType) {
         try {
             ResourceType type = ResourceType.valueOf(resourceType.toUpperCase());
@@ -80,7 +80,7 @@ public class TrainingServiceImpl implements TrainingService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public Page<TrainingResourceResponse> getAllResourcesPaginated(Pageable pageable) {
         return repository.findAll(pageable)
                 .map(mapper::toResponse);

@@ -2,8 +2,6 @@ package com.rksolutions.user.dto;
 
 import com.rksolutions.common.enums.RoleName;
 import com.rksolutions.common.enums.UserStatus;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -32,12 +30,10 @@ public class UserRequest {
     @Size(min = 6, max = 120, message = "Password must be at least 6 characters")
     private String password;
 
-    @Enumerated(EnumType.STRING)
     private RoleName role;
 
     
     private String profileImage;
 
-    @Enumerated(EnumType.STRING)
     private UserStatus status;
 }

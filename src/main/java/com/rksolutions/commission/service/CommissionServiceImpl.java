@@ -22,7 +22,7 @@ import com.rksolutions.payment.repository.PaymentRepository;
 import com.rksolutions.user.entity.User;
 import com.rksolutions.user.repository.UserRepository;
 import com.rksolutions.wallet.service.WalletService;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -139,7 +139,7 @@ public class CommissionServiceImpl implements CommissionService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public CommissionResponse getCommissionById(Long id) {
         Commission commission = commissionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Commission not found with id: " + id));
@@ -147,7 +147,7 @@ public class CommissionServiceImpl implements CommissionService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<CommissionResponse> getAllCommissions() {
         return commissionRepository.findAll().stream()
                 .map(commissionMapper::toResponse)
@@ -155,7 +155,7 @@ public class CommissionServiceImpl implements CommissionService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<CommissionResponse> getPendingCommissions() {
         return commissionRepository.findByStatus(CommissionStatus.PENDING).stream()
                 .map(commissionMapper::toResponse)
@@ -163,7 +163,7 @@ public class CommissionServiceImpl implements CommissionService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<CommissionResponse> getCommissionsByUser(Long userId) {
         userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
@@ -173,7 +173,7 @@ public class CommissionServiceImpl implements CommissionService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public Page<CommissionResponse> getAllCommissionsPaginated(Pageable pageable) {
         return commissionRepository.findAll(pageable)
                 .map(commissionMapper::toResponse);

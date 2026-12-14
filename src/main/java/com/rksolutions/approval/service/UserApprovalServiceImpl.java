@@ -6,7 +6,7 @@ import com.rksolutions.user.dto.UserResponse;
 import com.rksolutions.user.entity.User;
 import com.rksolutions.user.mapper.UserMapper;
 import com.rksolutions.user.repository.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,7 +26,7 @@ public class UserApprovalServiceImpl implements UserApprovalService {
     private UserMapper userMapper;
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<UserResponse> getPendingUsers() {
         List<User> pendingUsers = userRepository.findByStatus(UserStatus.PENDING);
         return pendingUsers.stream()
@@ -35,7 +35,7 @@ public class UserApprovalServiceImpl implements UserApprovalService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public Page<UserResponse> getPendingUsersPaginated(Pageable pageable) {
         return userRepository.findAll(pageable)
                 .map(userMapper::toResponse);

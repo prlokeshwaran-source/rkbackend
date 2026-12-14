@@ -18,7 +18,7 @@ import com.rksolutions.payment.repository.PaymentRepository;
 import com.rksolutions.user.entity.User;
 import com.rksolutions.user.repository.UserRepository;
 import com.rksolutions.wallet.repository.WalletRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -62,7 +62,7 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public DashboardResponse getUserDashboard(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new com.rksolutions.common.exception.ResourceNotFoundException("User not found"));
@@ -93,7 +93,7 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public DashboardResponse getAdminDashboard() {
         DashboardResponse response = new DashboardResponse();
 
@@ -144,7 +144,7 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public DashboardResponse getManagerDashboard(Long userId) {
         User manager = userRepository.findById(userId)
                 .orElseThrow(() -> new com.rksolutions.common.exception.ResourceNotFoundException("User not found"));
@@ -189,7 +189,7 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public DashboardResponse getSuperAdminDashboard() {
         return getAdminDashboard();
     }

@@ -7,7 +7,7 @@ import com.rksolutions.common.enums.UserStatus;
 import com.rksolutions.common.repository.RoleRepository;
 import com.rksolutions.user.entity.User;
 import com.rksolutions.user.repository.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -28,7 +28,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     private RoleRepository roleRepository;
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public UserDetails loadUserByUsername(String emailOrPhone) throws UsernameNotFoundException {
         User user = userRepository.findByEmailOrPhone(emailOrPhone, emailOrPhone)
                 .orElseThrow(() -> new UsernameNotFoundException(

@@ -14,7 +14,7 @@ import com.rksolutions.wallet.repository.WalletRepository;
 import com.rksolutions.wallet.repository.WalletTransactionRepository;
 import com.rksolutions.user.entity.User;
 import com.rksolutions.user.repository.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -130,12 +130,12 @@ public class WalletServiceImpl implements WalletService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public WalletResponse getWalletByUserId(Long userId) {
         Wallet wallet = findOrCreateWallet(userId);
 
         List<WalletTransactionResponse> recentTxns = transactionRepository
-                .findByWalletUserId(userId).stream()
+                .findByWalletId(wallet.getId()).stream()
                 .map(walletMapper::toTransactionResponse)
                 .limit(10)
                 .collect(Collectors.toList());
@@ -153,7 +153,7 @@ public class WalletServiceImpl implements WalletService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public BalanceResponse getBalance(Long userId) {
         Wallet wallet = findOrCreateWallet(userId);
 
@@ -167,12 +167,12 @@ public class WalletServiceImpl implements WalletService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public Page<WalletTransactionResponse> getTransactions(Long userId, Pageable pageable) {
         walletRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Wallet not found for user: " + userId));
 
-        return transactionRepository.findByWalletUserId(userId, pageable)
+        return transactionRepository.findByWalletId(wallet.getId(), pageable)
                 .map(walletMapper::toTransactionResponse);
     }
 }

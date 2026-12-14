@@ -11,7 +11,7 @@ import com.rksolutions.common.enums.FollowUpStatus;
 import com.rksolutions.common.exception.ResourceNotFoundException;
 import com.rksolutions.user.entity.User;
 import com.rksolutions.user.repository.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -60,7 +60,7 @@ public class FollowUpServiceImpl implements FollowUpService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public FollowUpResponse getFollowUpById(Long id) {
         FollowUp followUp = followUpRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("FollowUp not found with id: " + id));
@@ -68,7 +68,7 @@ public class FollowUpServiceImpl implements FollowUpService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<FollowUpResponse> getAllFollowUps() {
         return followUpRepository.findAll().stream()
                 .map(followUpMapper::toResponse)
@@ -76,7 +76,7 @@ public class FollowUpServiceImpl implements FollowUpService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<FollowUpResponse> getTodayFollowUps(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
@@ -94,7 +94,7 @@ public class FollowUpServiceImpl implements FollowUpService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<FollowUpResponse> getUpcomingFollowUps(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));

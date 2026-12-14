@@ -8,7 +8,7 @@ import com.rksolutions.settings.dto.PaymentSettingsRequest;
 import com.rksolutions.settings.dto.SettingsResponse;
 import com.rksolutions.settings.entity.AppSettings;
 import com.rksolutions.settings.repository.AppSettingsRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -22,7 +22,7 @@ public class SettingsServiceImpl implements SettingsService {
     private AppSettingsRepository settingsRepository;
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public SettingsResponse getSettings() {
         List<AppSettings> settings = settingsRepository.findAll();
         AppSettings appSettings = settings.isEmpty() ? new AppSettings() : settings.get(0);

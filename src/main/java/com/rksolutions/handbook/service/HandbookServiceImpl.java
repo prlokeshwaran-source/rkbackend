@@ -6,7 +6,7 @@ import com.rksolutions.handbook.entity.Handbook;
 import com.rksolutions.handbook.mapper.HandbookMapper;
 import com.rksolutions.handbook.repository.HandbookRepository;
 import com.rksolutions.common.exception.ResourceNotFoundException;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -42,7 +42,7 @@ public class HandbookServiceImpl implements HandbookService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public HandbookResponse getHandbookById(Long id) {
         Handbook handbook = handbookRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Handbook not found with id: " + id));
@@ -50,7 +50,7 @@ public class HandbookServiceImpl implements HandbookService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<HandbookResponse> getAllHandbooks() {
         return handbookRepository.findAll().stream()
                 .map(handbookMapper::toResponse)
@@ -58,7 +58,7 @@ public class HandbookServiceImpl implements HandbookService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<HandbookResponse> getActiveHandbooks() {
         return handbookRepository.findByActiveTrue().stream()
                 .map(handbookMapper::toResponse)
@@ -66,14 +66,14 @@ public class HandbookServiceImpl implements HandbookService {
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public Page<HandbookResponse> getAllHandbooksPaginated(Pageable pageable) {
         return handbookRepository.findAll(pageable)
                 .map(handbookMapper::toResponse);
     }
 
     @Override
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public List<HandbookResponse> getByCategory(String category) {
         return handbookRepository.findByCategory(category).stream()
                 .map(handbookMapper::toResponse)
