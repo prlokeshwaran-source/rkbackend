@@ -19,7 +19,7 @@
   - MongoDB is configured for local and production environments
 
 ### application.properties
-- `spring.data.mongodb.uri=${MONGODB_URI:mongodb://localhost:27017/rksolutions}`: MongoDB connection URI
+- `spring.data.mongodb.uri=${MONGODB_URI:mongodb://localhost:27017/rksolutions}`: Local MongoDB connection URI; Render sets `SPRING_DATA_MONGODB_URI` directly
 - `spring.data.mongodb.auto-index-creation=true`: Creates declared MongoDB indexes
 - `app.jwt.secret`: 256-bit secret key for HS512 JWT signing
 - `app.jwt.expiration-ms=86400000`: Access token valid for 24 hours
@@ -28,7 +28,7 @@
 - `springdoc.swagger-ui.path=/swagger-ui.html`: Swagger UI HTML interface
 
 ### application-prod.properties (Render deployment)
-- MongoDB credentials are read from the `MONGODB_URI` Render environment variable
+- MongoDB credentials are read from the `SPRING_DATA_MONGODB_URI` Render environment variable
 - `app.jwt.secret=${JWT_SECRET:...}`: Uses Render environment variable with fallback
 - `spring.mail.username=${MAIL_USERNAME:}`: Uses Render environment variables for email
 

@@ -16,5 +16,5 @@ services:
         value: ""
       - key: MAIL_PASSWORD
         value: ""
-      - key: MONGODB_URI
+      - key: SPRING_DATA_MONGODB_URI
         sync: false
