@@ -103,10 +103,13 @@ public abstract class BaseEntity {
 ### `common/entity/Role.java`
 ```java
 @Document(collection = "roles")
-public class Role extends BaseEntity {
+public class Role {
+    @Id
+    private Long id;
     private RoleName name;
 }
 ```
+- Role IDs are allocated by `MongoEntityListener` because MongoDB does not auto-generate `Long` IDs
 - User role values are stored as MongoDB DBRefs to role documents
 
 ### `common/response/ApiResponse.java`

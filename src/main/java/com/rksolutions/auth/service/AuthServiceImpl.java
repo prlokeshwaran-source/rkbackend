@@ -22,6 +22,7 @@ import jakarta.annotation.PostConstruct;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -79,11 +80,20 @@ public class AuthServiceImpl implements AuthService {
     @PostConstruct
     public void initRoles() {
         for (RoleName roleName : RoleName.values()) {
-            roleRepository.findByName(roleName).orElseGet(() -> {
-                Role role = new Role();
-                role.setName(roleName);
-                return roleRepository.save(role);
-            });
+            if (roleRepository.findByName(roleName).isPresent()) {
+                continue;
+            }
+
+            Role role = new Role();
+            role.setName(roleName);
+            try {
+                roleRepository.save(role);
+            } catch (DuplicateKeyException ex) {
+                // Another application instance may have initialized this role concurrently.
+                if (roleRepository.findByName(roleName).isEmpty()) {
+                    throw ex;
+                }
+            }
         }
     }
 
